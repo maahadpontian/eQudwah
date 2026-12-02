@@ -33,7 +33,7 @@ button:disabled { opacity: .48; cursor: default; }
   background: var(--navy); color: #f3f5ff;
 }
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; padding-inline: 5px; }
-.school-crest { display: block; flex: 0 0 46px; width: 46px; height: 54px; object-fit: contain; }
+.school-crest { display: block; flex: 0 0 46px; width: 46px; height: 61px; object-fit: contain; }
 .brand strong { display: block; letter-spacing: .12em; font-size: .95rem; }
 .brand small { display: block; color: #c3cce7; font-size: .81rem; }
 .sidebar nav { display: grid; gap: 7px; }
@@ -365,15 +365,47 @@ th{background:#272e25;color:#d8e0d2}tbody tr:nth-child(even){background:#242a22}
 @media print{.warning-signatures,.warning-offenses tr{break-inside:avoid}}
 
 /* ---- Supabase: log masuk, staf, peranan ---- */
-.auth-screen{display:none;min-height:100vh;place-items:center;padding:20px}
+.auth-screen{display:none;position:relative;isolation:isolate;overflow:hidden;min-height:100vh;min-height:100dvh;place-items:center;padding:clamp(16px,4vw,48px);
+  background:radial-gradient(circle at 18% 22%,#dcfa7826,transparent 42%),radial-gradient(circle at 85% 80%,#6f8f2a33,transparent 45%),#0d100d}
+.auth-screen::before{content:"";position:absolute;inset:-20%;z-index:-1;background:repeating-linear-gradient(120deg,transparent 0 34px,#dcfa780b 35px 36px);transform:skewX(-8deg)}
 body.locked .auth-screen{display:grid}
 body.locked .sidebar,body.locked main,body.locked .skip-link{display:none!important}
-.auth-card{display:grid;justify-items:center;gap:10px;width:min(380px,100%);padding:28px 22px;text-align:center;background:#1d221c;border:1px solid var(--border);border-radius:14px}
-.auth-card h1{font-size:2.6rem;letter-spacing:-.06em}
-.auth-card p{margin:0}
+.auth-shell{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);width:min(980px,100%);border-radius:24px;overflow:hidden;
+  border:1px solid #3a4431;box-shadow:0 30px 80px #000a,0 0 0 1px #dcfa7814 inset;background:#161a15}
+.auth-hero{position:relative;isolation:isolate;overflow:hidden;display:grid;align-content:center;justify-items:start;gap:14px;padding:clamp(28px,5vw,56px);background:#dff892;color:#1b240c}
+.auth-hero::before{content:"";position:absolute;z-index:-1;right:-60px;top:-90px;width:420px;aspect-ratio:1;background:repeating-linear-gradient(120deg,transparent 0 26px,#44542124 27px 28px);transform:skewX(-8deg)}
+.auth-badge{display:grid;place-items:center;width:104px;aspect-ratio:1;border-radius:28px;background:#1b240c;box-shadow:0 0 0 6px #1b240c22,0 14px 30px #1b240c55}
+.auth-badge img{width:74px;height:auto;filter:drop-shadow(0 4px 10px #0008)}
+.auth-kicker{margin:6px 0 0;font-size:.8125rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#4d681c}
+.auth-hero h1{margin:0;font-size:clamp(3.2rem,9vw,6rem);font-weight:900;letter-spacing:-.08em;line-height:.9}
+.auth-tagline{max-width:34ch;margin:0;color:#354420;font-size:clamp(.95rem,2vw,1.08rem);font-weight:600}
+.auth-chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 0;padding:0;list-style:none}
+.auth-chips li{display:flex;align-items:center;gap:7px;padding:6px 12px 6px 6px;border-radius:99px;background:#1b240c;color:#ecffa6;font-size:.8125rem;font-weight:750}
+.auth-chips span{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#dcfa78;color:#1b240c;font-weight:900}
+.auth-card{display:grid;align-content:center;gap:14px;padding:clamp(28px,5vw,52px);background:linear-gradient(160deg,#1f251d,#151914)}
+.auth-card h2{font-size:1.9rem;letter-spacing:-.05em}
+.auth-help{margin:0;color:var(--muted);font-size:.9375rem}
+#auth-message{margin:0;padding:10px 12px;border-radius:10px;background:#2b331f;border:1px solid #4d5d33;color:#e5f8b0;font-size:.875rem;font-weight:650}
 #auth-message:empty{display:none}
-#auth-message{color:#dbf89a}
-.auth-card button{width:100%}
+.auth-google{gap:10px;width:100%;min-height:54px;margin-top:4px;border:0;border-radius:14px;background:#dcfa78;color:#1b240c;font-size:1rem;font-weight:850;
+  box-shadow:0 10px 26px #dcfa7833,0 0 0 1px #f2ffc4 inset}
+.auth-google span{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#1b240c;color:#dcfa78}
+.auth-google:hover:not(:disabled){filter:brightness(1.05);transform:translateY(-1px)}
+.auth-switch{width:100%}
+.auth-foot{margin:8px 0 0;padding-top:14px;border-top:1px solid var(--border);color:var(--muted);font-size:.8125rem;line-height:1.5}
+@media (prefers-reduced-motion:no-preference){
+  .auth-shell{animation:auth-in .6s cubic-bezier(.2,.8,.2,1) both}
+  .auth-badge{animation:auth-in .6s .12s cubic-bezier(.2,.8,.2,1) both}
+  .auth-hero h1{animation:auth-in .6s .2s cubic-bezier(.2,.8,.2,1) both}
+  .auth-google{transition:transform .15s,filter .15s}
+}
+@keyframes auth-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (max-width:760px){
+  .auth-screen{place-items:start center}
+  .auth-shell{grid-template-columns:1fr;border-radius:20px}
+  .auth-hero{gap:10px}
+  .auth-badge{width:84px;border-radius:22px}.auth-badge img{width:60px}
+}
 .user-chip{display:flex;align-items:center;gap:10px;min-width:0}
 .user-chip div{display:grid;min-width:0;text-align:right}
 .user-chip strong{font-size:.875rem;overflow-wrap:anywhere}

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Merit &amp; Demerit ASPURA</title>
+<title>e-Qudwah · Merit &amp; Demerit ASPURA</title>
 <link rel="stylesheet" href="warden-2026.css">
 <script defer src="rules.js"></script>
 <script defer src="xlsx.js"></script>
@@ -12,18 +12,31 @@
 </head>
 <body class="locked">
 <section id="auth-screen" class="auth-screen" aria-labelledby="auth-title">
-  <div class="auth-card">
-    <img class="school-crest" src="logo%20mp.jpg" width="58" height="68" alt="">
-    <h1 id="auth-title">e-Sedar</h1>
-    <p class="section-note">Merit &amp; Demerit ASPURA · Sekolah Maahad Pontian</p>
-    <p id="auth-message" role="status" aria-live="polite"></p>
-    <button class="primary" id="login-google" type="button" hidden>Log masuk dengan Google</button>
-    <button id="auth-logout" type="button" hidden>Log keluar &amp; tukar akaun</button>
+  <div class="auth-shell">
+    <div class="auth-hero">
+      <div class="auth-badge"><img src="logo-mp.png" width="390" height="518" alt="Logo Sekolah Maahad Pontian"></div>
+      <p class="auth-kicker">ASPURA · Sesi 2026</p>
+      <h1 id="auth-title">e-Qudwah</h1>
+      <p class="auth-tagline">Indikator sahsiah murid dan pengesanan keperluan bimbingan awal secara sistematik</p>
+      <ul class="auth-chips" aria-label="Ciri utama">
+        <li><span aria-hidden="true">+</span> Merit</li>
+        <li><span aria-hidden="true">−</span> Demerit</li>
+        <li><span aria-hidden="true">!</span> Amaran Pertama</li>
+      </ul>
+    </div>
+    <div class="auth-card">
+      <h2>Log masuk</h2>
+      <p class="auth-help">Guna akaun DELIMa yang telah didaftarkan oleh admin e-Qudwah.</p>
+      <p id="auth-message" role="status" aria-live="polite"></p>
+      <button class="auth-google" id="login-google" type="button" hidden><span aria-hidden="true">→</span> Log masuk dengan Google</button>
+      <button class="auth-switch" id="auth-logout" type="button" hidden>Log keluar &amp; tukar akaun</button>
+      <p class="auth-foot">Sekolah Maahad Pontian<br>Asrama Aspura Saidina Hamzah</p>
+    </div>
   </div>
 </section>
 <a class="skip-link" href="#ringkasan">Langkau ke kandungan</a>
 <aside class="sidebar">
-  <a class="brand" href="#ringkasan" aria-label="ASPURA, ringkasan"><img class="school-crest" src="logo%20mp.jpg" width="46" height="54" alt=""><div><strong>ASPURA</strong><small>Sekolah Maahad Pontian</small></div></a>
+  <a class="brand" href="#ringkasan" aria-label="ASPURA, ringkasan"><img class="school-crest" src="logo-mp.png" width="46" height="61" alt=""><div><strong>ASPURA</strong><small>Sekolah Maahad Pontian</small></div></a>
   <nav aria-label="Navigasi utama">
     <a href="#ringkasan"><span aria-hidden="true">▦</span> Ringkasan</a>
     <a href="#catat"><span aria-hidden="true">＋</span> Tambah rekod</a>
@@ -38,7 +51,7 @@
 <header class="page-header"><p id="screen-title">Papan pemuka warden</p><span>Sesi 2026</span></header>
 <div id="overview" data-screen="ringkasan">
 <section class="hero">
-  <div class="hero-copy"><h1>e-Sedar</h1><p class="hero-description">Indikator sahsiah murid dan pengesanan<br>keperluan bimbingan awal secara sistematik</p><div class="actions"><a class="button primary" id="new-record" href="#catat">+ Tambah rekod</a><a class="button hero-import" id="first-import" href="#data">Import senarai penghuni</a></div></div>
+  <div class="hero-copy"><h1>e-Qudwah</h1><p class="hero-description">Indikator sahsiah murid dan pengesanan<br>keperluan bimbingan awal secara sistematik</p><div class="actions"><a class="button primary" id="new-record" href="#catat">+ Tambah rekod</a><a class="button hero-import" id="first-import" href="#data">Import senarai penghuni</a></div></div>
   <div class="average"><div class="gauge" id="gauge"><div><strong id="net">—</strong><span>/ 100</span></div></div><span>Purata markah penghuni</span></div>
 </section>
 <section class="stats" aria-label="Ringkasan keseluruhan">
