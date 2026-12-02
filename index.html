@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Merit &amp; Demerit ASPURA</title>
+<link rel="stylesheet" href="warden-2026.css">
+<script defer src="rules.js"></script>
+<script defer src="xlsx.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script defer src="console.js"></script>
+</head>
+<body class="locked">
+<section id="auth-screen" class="auth-screen" aria-labelledby="auth-title">
+  <div class="auth-card">
+    <img class="school-crest" src="logo-maahad-pontian.png" width="58" height="68" alt="">
+    <h1 id="auth-title">e-Sedar</h1>
+    <p class="section-note">Merit &amp; Demerit ASPURA · Sekolah Maahad Pontian</p>
+    <p id="auth-message" role="status" aria-live="polite"></p>
+    <button class="primary" id="login-google" type="button" hidden>Log masuk dengan Google</button>
+    <button id="auth-logout" type="button" hidden>Log keluar &amp; tukar akaun</button>
+  </div>
+</section>
+<a class="skip-link" href="#ringkasan">Langkau ke kandungan</a>
+<aside class="sidebar">
+  <a class="brand" href="#ringkasan" aria-label="ASPURA, ringkasan"><img class="school-crest" src="logo-maahad-pontian.png" width="46" height="54" alt=""><div><strong>ASPURA</strong><small>Sekolah Maahad Pontian</small></div></a>
+  <nav aria-label="Navigasi utama">
+    <a href="#ringkasan"><span aria-hidden="true">▦</span> Ringkasan</a>
+    <a href="#catat"><span aria-hidden="true">＋</span> Tambah rekod</a>
+    <a href="#semak"><span aria-hidden="true">☷</span> Semakan rekod</a>
+    <a href="#data"><span aria-hidden="true">⊞</span> Data &amp; sandaran</a>
+    <a href="#staf" hidden><span aria-hidden="true">⚙</span> Staf</a>
+  </nav>
+  <div class="user-chip"><div><strong id="me-name"></strong><small id="me-roles"></small></div><button type="button" id="logout">Log keluar</button></div>
+
+</aside>
+<main class="wrap" id="ringkasan">
+<header class="page-header"><p id="screen-title">Papan pemuka warden</p><span>Sesi 2026</span></header>
+<div id="overview" data-screen="ringkasan">
+<section class="hero">
+  <div class="hero-copy"><h1>e-Sedar</h1><p class="hero-description">Indikator sahsiah murid dan pengesanan<br>keperluan bimbingan awal secara sistematik</p><div class="actions"><a class="button primary" id="new-record" href="#catat">+ Tambah rekod</a><a class="button hero-import" id="first-import" href="#data">Import senarai penghuni</a></div></div>
+  <div class="average"><div class="gauge" id="gauge"><div><strong id="net">—</strong><span>/ 100</span></div></div><span>Purata markah penghuni</span></div>
+</section>
+<section class="stats" aria-label="Ringkasan keseluruhan">
+  <a class="resident-shortcut" id="resident-shortcut" href="#semak"><span class="metric-icon pupils" aria-hidden="true">◎</span><div><span>Penghuni</span><strong id="headcount">0</strong></div></a>
+  <article><span class="metric-icon add" aria-hidden="true">+</span><div><span>Merit terkumpul</span><strong id="merits">0</strong></div></article>
+  <article><span class="metric-icon subtract" aria-hidden="true">−</span><div><span>Demerit terkumpul</span><strong id="demerits">0</strong></div></article>
+</section>
+<div class="summary-actions">
+<section class="activity" aria-labelledby="activity-title"><div class="activity-heading"><h2 id="activity-title">Aktiviti 7 hari</h2><span>Bilangan rekod</span></div><div id="activity-days" class="activity-days"></div></section>
+  <section class="review-strip" aria-label="Semakan warden"><span class="metric-icon alert" aria-hidden="true">!</span><div><strong id="review-count">0 penghuni untuk semakan</strong><p>Kod kesalahan sama, 3 kali atau lebih.</p><div class="actions"><button type="button" id="show-review">Kesalahan berulang</button><button type="button" id="show-warnings">Amaran Pertama <span id="warning-count">0</span></button></div></div></section>
+</div>
+</div>
+<p id="status" role="status" aria-live="polite"></p>
+<section class="card entry-screen" id="catat" data-screen="catat" hidden><h2 id="form-title">Tambah rekod</h2><div id="entry-types" class="entry-types">
+  <button type="button" class="entry-type type-demerit" data-entry-kind="Demerit"><span aria-hidden="true">−</span><strong>Demerit</strong><small>Catat kesalahan</small></button>
+  <button type="button" class="entry-type type-merit" data-entry-kind="Merit"><span aria-hidden="true">+</span><strong>Merit</strong><small>Catat amalan baik</small></button>
+</div>
+<form id="incident" hidden>
+<div class="entry-toolbar"><strong id="chosen-kind"></strong><button type="button" id="change-kind">Tukar jenis</button></div>
+<div class="entry-types entry-methods" aria-label="Cara pilih murid">
+  <button type="button" class="entry-type" data-entry-method="search" aria-expanded="false" aria-controls="entry-search-panel"><strong>Cari nama murid</strong><small>Carian semua dorm</small></button>
+  <button type="button" class="entry-type" data-entry-method="dorm" aria-expanded="false" aria-controls="entry-dorm-panel"><strong>Pilih dorm</strong><small>Lihat senarai penghuni</small></button>
+</div>
+<div id="entry-search-panel" hidden>
+  <label>Cari nama murid<input type="search" id="entry-search" autocomplete="off" placeholder="Taip nama dari mana-mana dorm"></label>
+  <div class="resident-cards student-choices" id="entry-results" hidden></div>
+  <p id="entry-selected" class="entry-preview" tabindex="-1" hidden></p>
+</div>
+<div id="entry-dorm-panel" hidden>
+  <select id="entry-dorm" hidden></select>
+  <div id="entry-dorm-picker">
+    <h3 id="entry-dorm-title" tabindex="-1">Pilih petak dorm</h3>
+    <div id="entry-dorm-cards" class="dorm-cards"></div>
+    <p id="entry-dorm-empty" class="section-note" hidden>Import senarai penghuni dalam Data &amp; Sandaran untuk melihat dorm.</p>
+  </div>
+  <div id="entry-dorm-residents" hidden>
+    <div class="dorm-selection"><h3 id="entry-dorm-name"></h3><button type="button" id="entry-change-dorm">Semua dorm</button></div>
+    <select id="student" hidden></select>
+    <div id="entry-resident-cards" class="resident-cards student-choices"></div>
+    <p id="entry-residents-empty" class="section-note" hidden>Belum ada penghuni dalam dorm ini.</p>
+  </div>
+</div>
+<div id="entry-details" hidden>
+<label>Tarikh<input id="date" type="date" required></label><input type="hidden" id="kind">
+<label id="group-label" hidden>Kategori kesalahan<select id="group"></select></label>
+<label>Kod dan perlakuan<select id="rule" required></select></label>
+<div class="ruleinfo"><span id="rule-description">Pilih kod untuk melihat perlakuan.</span><strong id="points"></strong></div>
+<p id="entry-preview" class="entry-preview" aria-live="polite" hidden></p>
+<label>Dicatat oleh<input id="recorder" maxlength="120" required placeholder="Nama warden atau guru"></label>
+<label>Catatan<textarea id="note" rows="2" maxlength="1000" placeholder="Butiran ringkas (pilihan)"></textarea></label>
+<div class="actions"><button class="primary" id="save">Simpan rekod</button><button type="button" id="cancel-edit" hidden>Batal suntingan</button></div>
+</div></form></section>
+<section class="card report-screen" id="semak" data-screen="semak" hidden><h2>Semakan rekod</h2><div class="tabs" aria-label="Paparan semakan"><button data-view="history" aria-pressed="true">Sejarah</button><button data-view="students" aria-pressed="false">Penghuni Asrama</button><button data-view="committee" aria-pressed="false">Jawatankuasa Tertinggi Asrama</button><button data-view="dorms" aria-pressed="false">Dorm</button><button data-view="review" aria-pressed="false">Kesalahan berulang</button><button data-view="warnings" aria-pressed="false">Amaran Pertama</button><button data-view="rules" aria-pressed="false">Katalog kod</button></div>
+<section id="committee-panel" hidden>
+  <h3>Jawatankuasa Tertinggi Asrama</h3>
+  <div class="entry-types entry-methods" id="committee-methods" aria-label="Cara pilih ahli">
+    <button type="button" class="entry-type" data-committee-method="search" aria-expanded="false" aria-controls="committee-search-panel"><strong>Cari nama murid</strong><small>Carian semua dorm</small></button>
+    <button type="button" class="entry-type" data-committee-method="dorm" aria-expanded="false" aria-controls="committee-dorm-panel"><strong>Pilih dorm</strong><small>Lihat petak dorm</small></button>
+  </div>
+  <div id="committee-search-panel" hidden>
+    <label>Cari nama murid<input type="search" id="committee-search" autocomplete="off" placeholder="Taip nama dari mana-mana dorm"></label>
+    <div class="resident-cards student-choices" id="committee-search-results" hidden></div>
+  </div>
+  <div id="committee-dorm-panel" hidden>
+    <div id="committee-dorm-picker">
+      <h3 id="committee-dorm-title" tabindex="-1">Pilih petak dorm</h3>
+      <div id="committee-dorm-cards" class="dorm-cards"></div>
+      <p id="committee-dorm-empty" class="section-note" hidden>Belum ada senarai dorm.</p>
+    </div>
+    <div id="committee-dorm-residents" hidden>
+      <div class="dorm-selection"><h3 id="committee-dorm-name" tabindex="-1"></h3><button type="button" id="committee-all-dorms">Semua dorm</button></div>
+      <div class="resident-cards student-choices" id="committee-dorm-names"></div>
+    </div>
+  </div>
+  <form id="committee-form" class="profile-form" hidden>
+    <p id="committee-selected" class="entry-preview"></p>
+    <label>Jawatan<input id="committee-role" maxlength="100" placeholder="Contoh: Pengerusi" required></label>
+    <button type="submit">Simpan jawatan</button>
+  </form>
+  <div class="committee-chart-heading">
+    <h3>Carta organisasi</h3>
+    <button type="button" id="committee-layout-toggle" aria-pressed="false" hidden>Sunting susun atur</button>
+  </div>
+  <p class="section-note" id="committee-layout-help" hidden>Pilih baris untuk pindahkan kad. Guna Kiri atau Kanan untuk ubah kedudukannya dalam baris.</p>
+  <p class="section-note" id="committee-layout-status" role="status" hidden></p>
+  <div id="committee-cards" class="committee-chart"></div>
+  <p id="committee-empty" class="section-note" hidden>Belum ada ahli jawatankuasa.</p>
+</section>
+<section id="dorm-picker" aria-labelledby="dorm-picker-title" hidden>
+  <h3 id="dorm-picker-title" tabindex="-1">Pilih dorm</h3>
+  <div id="dorm-cards" class="dorm-cards"></div>
+  <p id="dorm-empty" class="section-note" hidden>Import senarai penghuni dalam Data &amp; Sandaran untuk melihat dorm.</p>
+</section>
+<div id="dorm-selection" class="dorm-selection" hidden>
+  <h3 id="dorm-selection-title" tabindex="-1"></h3>
+  <button type="button" id="back-to-dorms">Semua dorm</button>
+</div>
+<form id="siska-form" class="profile-form" hidden>
+  <label>Nama dorm<input id="dorm-edit-name" maxlength="120" required></label>
+  <label>Guru SISKA<input id="siska-name" maxlength="120" placeholder="Nama guru untuk dorm ini"></label>
+  <label>Emel DELIMa Guru SISKA<input id="siska-email" type="email" maxlength="160" placeholder="Untuk akses kontak ibu bapa dorm ini"></label>
+  <label>Ketua dorm / Naqib<input id="dorm-naqib" maxlength="120"></label>
+  <button type="submit">Simpan dorm</button>
+</form>
+<div class="columns filters" id="report-filters"><details id="filter-dorm-label" class="dorm-filter">
+  <summary>Dorm <strong id="report-dorm-name">Semua dorm</strong></summary>
+  <select id="filter-dorm" hidden></select>
+  <button type="button" id="report-all-dorms">Semua dorm</button>
+  <div id="report-dorm-cards" class="dorm-cards"></div>
+  <p id="report-dorm-empty" class="section-note" hidden>Belum ada senarai dorm.</p>
+</details><label>Carian<input id="search" type="search" placeholder="Nama, kod atau catatan"></label></div>
+<label id="dorm-sort-label" hidden>Susun kad<select id="dorm-sort">
+  <option value="low">Markah terendah dahulu</option>
+  <option value="high">Markah tertinggi dahulu</option>
+  <option value="name">Nama dorm A–Z</option>
+</select></label>
+<div class="columns filters" id="time-filters"><label>Dari tarikh<input id="from" type="date"></label><label>Hingga tarikh<input id="to" type="date"></label></div>
+<p class="section-note" id="section-note" hidden></p><div class="dorm-performance" id="dorm-performance" aria-label="Prestasi setiap dorm" hidden></div><div class="resident-cards" id="resident-cards" aria-label="Senarai penghuni dorm" hidden></div><div class="table-wrap" id="report-table"><table><thead id="table-head"></thead><tbody id="table-body"></tbody></table></div>
+<div class="table-foot" id="report-footer"><span id="count"></span><button id="csv">Eksport CSV</button></div>
+</section>
+<section class="data-screen" id="data" data-screen="data" hidden>
+  <section class="banner" id="roster-banner" aria-label="Senarai penghuni"><span class="metric-icon pupils" aria-hidden="true">▤</span><div><strong id="roster-title">Muatkan senarai penghuni</strong><p id="roster-detail">Pilih fail Excel ASPURA untuk mula mencatat.</p><button id="import-roster">Import senarai Excel</button><input type="file" id="roster-file" accept=".xlsx" hidden></div></section>
+<section class="card" id="backup-card"><h2>Sandaran</h2><p>Markah setiap penghuni bermula pada 100. Baki ialah 100 + merit − demerit, dalam julat 0 hingga 100.</p><p>Data disimpan dalam pangkalan data Supabase. Muat turun sandaran sebagai salinan keselamatan. Pulihkan sandaran akan menggantikan SEMUA data dalam pangkalan data, dan boleh digunakan untuk memindahkan data lama dari pelayar.</p><div class="actions"><button id="backup">Muat turun sandaran</button><button id="restore">Pulihkan sandaran</button><input type="file" id="backup-file" accept=".json" hidden></div></section></section>
+<section class="card staff-screen" id="staf" data-screen="staf" hidden>
+  <h2>Pengurusan staf</h2>
+  <p class="section-note">Hanya emel dalam senarai ini boleh log masuk. Seorang staf boleh ada lebih daripada satu peranan. Untuk Guru SISKA, isi juga emel mereka pada maklumat dorm.</p>
+  <form id="staff-form">
+    <div class="columns">
+      <label>Emel DELIMa<input id="staff-email" type="email" maxlength="160" required placeholder="nama@moe-dl.edu.my"></label>
+      <label>Nama<input id="staff-name" maxlength="120" required></label>
+    </div>
+    <fieldset class="parent-fields"><legend>Peranan</legend><div id="staff-role-list" class="role-list"></div></fieldset>
+    <label class="check"><input type="checkbox" id="staff-active" checked> Aktif</label>
+    <div class="actions"><button class="primary" type="submit" id="staff-save">Tambah staf</button><button type="button" id="staff-cancel" hidden>Batal</button></div>
+    <p class="section-note" id="staff-status" role="status" aria-live="polite"></p>
+  </form>
+  <div class="table-wrap"><table><thead><tr><th scope="col">Staf</th><th scope="col">Peranan</th><th scope="col">Status</th><th scope="col">Tindakan</th></tr></thead><tbody id="staff-body"></tbody></table></div>
+  <div class="table-foot"><span id="staff-count"></span></div>
+</section>
+</main>
+<dialog id="student-profile" aria-labelledby="profile-name">
+  <div class="profile-heading">
+    <div><h2 id="profile-name"></h2><p id="profile-dorm" class="section-note"></p></div>
+    <button id="profile-close" type="button" autofocus>Tutup</button>
+  </div>
+  <div id="profile-photo"></div>
+  <dl class="profile-details">
+    <div><dt>Kelas</dt><dd id="profile-class"></dd></div>
+    <div><dt>Markah / 100</dt><dd id="profile-score"></dd></div>
+    <div><dt>Merit</dt><dd id="profile-merit"></dd></div>
+    <div><dt>Demerit</dt><dd id="profile-demerit"></dd></div>
+    <div class="parent-contact"><dt>Ayah</dt><dd id="profile-father-display"></dd><dd id="profile-fatherPhone-display"></dd></div>
+    <div class="parent-contact"><dt>Ibu</dt><dd id="profile-mother-display"></dd><dd id="profile-motherPhone-display"></dd></div>
+    <div id="import-guardian1" class="parent-contact" hidden><dt>Penjaga 1</dt><dd id="profile-guardian1-display"></dd><dd id="profile-guardian1Phone-display"></dd></div>
+    <div id="import-guardian2" class="parent-contact" hidden><dt>Penjaga 2</dt><dd id="profile-guardian2-display"></dd><dd id="profile-guardian2Phone-display"></dd></div>
+    <div id="legacy-guardian" class="parent-contact" hidden><dt>Penjaga sedia ada</dt><dd id="profile-guardian-display"></dd><dd id="profile-phone-display"></dd></div>
+    <div id="profile-yatim-row" hidden><dt>Status</dt><dd>Yatim</dd></div>
+    <div class="extra-info"><dt>Rumah Sukan</dt><dd id="profile-house-display"></dd></div>
+    <div class="extra-info"><dt>Unit Beruniform</dt><dd id="profile-uniform-display"></dd></div>
+    <div class="extra-info"><dt>Kelab Sukan</dt><dd id="profile-sport-display"></dd></div>
+    <div class="extra-info"><dt>Persatuan</dt><dd id="profile-society-display"></dd></div>
+    <div id="legacy-koko" class="extra-info" hidden><dt>Catatan kokurikulum terdahulu</dt><dd id="profile-koko-display"></dd></div>
+    <div class="extra-info"><dt>Pencapaian akademik</dt><dd id="profile-academic-display"></dd></div>
+  </dl>
+  <button id="profile-warning" class="attention" type="button" hidden>Amaran Pertama · Lihat surat</button>
+  <button id="profile-edit" type="button">Sunting maklumat</button>
+  <form id="profile-form" hidden>
+    <div id="profile-basic-fields">
+    <label>Nama penuh murid<input id="profile-student-name" maxlength="180" required></label>
+    <div class="columns">
+      <label>Kelas<input id="profile-student-class" maxlength="80"></label>
+      <label>Dorm<select id="profile-student-dorm" required></select></label>
+    </div>
+    </div>
+    <div id="profile-contact-fields">
+    <div class="columns">
+      <fieldset class="parent-fields"><legend>Ayah</legend>
+        <label>Nama ayah<input id="profile-father" maxlength="120"></label>
+        <label>Nombor telefon ayah<input id="profile-fatherPhone" type="tel" maxlength="40"></label>
+      </fieldset>
+      <fieldset class="parent-fields"><legend>Ibu</legend>
+        <label>Nama ibu<input id="profile-mother" maxlength="120"></label>
+        <label>Nombor telefon ibu<input id="profile-motherPhone" type="tel" maxlength="40"></label>
+      </fieldset>
+    </div>
+    <div class="columns">
+      <fieldset id="edit-guardian1" class="parent-fields" hidden><legend>Penjaga 1</legend>
+        <label>Nama penjaga 1<input id="profile-guardian1" maxlength="120"></label>
+        <label>Nombor telefon penjaga 1<input id="profile-guardian1Phone" type="tel" maxlength="40"></label>
+      </fieldset>
+      <fieldset id="edit-guardian2" class="parent-fields" hidden><legend>Penjaga 2</legend>
+        <label>Nama penjaga 2<input id="profile-guardian2" maxlength="120"></label>
+        <label>Nombor telefon penjaga 2<input id="profile-guardian2Phone" type="tel" maxlength="40"></label>
+      </fieldset>
+    </div>
+    <fieldset id="legacy-guardian-edit" class="parent-fields" hidden><legend>Penjaga sedia ada</legend>
+      <label>Nama penjaga<input id="profile-guardian" maxlength="120"></label>
+      <label>Nombor telefon penjaga<input id="profile-phone" type="tel" maxlength="40"></label>
+    </fieldset>
+    <label class="check"><input type="checkbox" id="profile-yatim"> Yatim</label>
+    </div>
+    <div id="profile-koko-fields">
+    <div class="columns">
+      <label>Rumah Sukan<input id="profile-house" maxlength="120"></label>
+      <label>Unit Beruniform<input id="profile-uniform" maxlength="120"></label>
+      <label>Kelab Sukan<input id="profile-sport" maxlength="120"></label>
+      <label>Persatuan<input id="profile-society" maxlength="120"></label>
+    </div>
+    <label id="legacy-koko-edit" hidden>Catatan kokurikulum terdahulu<textarea id="profile-koko" rows="3" maxlength="1500"></textarea></label>
+    </div>
+    <label id="profile-academic-field">Pencapaian akademik<textarea id="profile-academic" rows="3" maxlength="1500"></textarea></label>
+    <div class="actions"><button type="submit">Simpan maklumat</button><button type="button" id="profile-cancel">Batal</button></div>
+  </form>
+  <section class="profile-outside" aria-labelledby="activity-heading">
+    <div class="profile-heading"><h3 id="activity-heading">Aktiviti Luar Sekolah</h3><button id="outside-add" type="button">+ Tambah aktiviti</button></div>
+    <form id="outside-form" hidden>
+      <label>Nama aktiviti<input id="outside-name" maxlength="160" required></label>
+      <div class="columns">
+        <label>Tarikh<input id="outside-date" type="date" required></label>
+        <label>Peringkat<select id="outside-level" required><option value="">Pilih peringkat</option><option>Komuniti</option><option>Daerah</option><option>Negeri</option><option>Kebangsaan</option><option>Antarabangsa</option><option>Lain-lain</option></select></label>
+      </div>
+      <label>Penganjur<input id="outside-organizer" maxlength="160"></label>
+      <label>Peranan<input id="outside-role" maxlength="120"></label>
+      <label>Pencapaian<input id="outside-achievement" maxlength="160"></label>
+      <label>Bukti sokongan (pilihan)<input id="outside-file" type="file" accept="application/pdf,image/jpeg,image/png,image/webp"></label>
+      <p class="section-note">Sijil atau surat penyertaan dalam PDF, JPG, PNG atau WebP, sehingga 300 KB.</p>
+      <label id="outside-remove-file-label" hidden><input id="outside-remove-file" type="checkbox"> Buang lampiran sedia ada</label>
+      <div class="actions"><button id="outside-save" type="submit">Simpan aktiviti</button><button id="outside-cancel" type="button">Batal</button></div>
+    </form>
+    <label id="outside-year-label" hidden>Tahun<select id="outside-year"></select></label>
+    <div class="outside-cards" id="outside-cards"></div>
+    <p id="outside-status" class="section-note" role="status" hidden></p>
+  </section>
+  <p class="section-note" id="profile-status" role="status"></p>
+</dialog>
+<dialog id="warning-letter" aria-labelledby="warning-title">
+  <div class="warning-letter-toolbar actions">
+    <strong>Draf untuk semakan warden</strong>
+    <button id="warning-print" type="button">Cetak / Simpan PDF</button>
+    <button id="warning-close" type="button" autofocus>Tutup</button>
+  </div>
+  <article class="warning-paper">
+    <header><strong>SEKOLAH MAAHAD PONTIAN</strong><p>Pengurusan Asrama ASPURA</p></header>
+    <p>Tarikh <time id="warning-date"></time></p>
+    <p>Kepada ibu bapa atau penjaga <strong id="warning-student"></strong><br>Kelas <strong id="warning-class"></strong><br>Dorm <strong id="warning-dorm"></strong></p>
+    <p>Tuan/Puan,</p>
+    <h2 id="warning-title">AMARAN PERTAMA DISIPLIN ASRAMA</h2>
+    <p>Dimaklumkan bahawa baki markah disiplin asrama anak jagaan tuan/puan ialah <strong id="warning-score"></strong>. Baki ini telah mencapai ambang Amaran Pertama, iaitu 80/100 atau kurang.</p>
+    <h3>Kesalahan yang direkodkan</h3>
+    <table class="warning-offenses"><thead><tr><th scope="col">Tarikh</th><th scope="col">Kesalahan</th></tr></thead><tbody id="warning-offenses"></tbody></table>
+    <p>Mohon kerjasama tuan/puan untuk membimbing anak jagaan agar mematuhi peraturan asrama. Tuan/puan boleh menghubungi pihak warden untuk mendapatkan penjelasan dan membincangkan langkah bimbingan yang sesuai.</p>
+    <h3>Pernyataan murid</h3>
+    <p>Saya bersedia menerima <strong>tindakan susulan</strong> yang sewajarnya mengikut ketetapan pihak asrama atau pihak sekolah.</p>
+    <p>Sekian, terima kasih.</p>
+    <h3>Pengesahan penerimaan Amaran Pertama</h3>
+    <div class="warning-signatures">
+      <section><h4>Murid</h4><div class="signature-line">Tandatangan</div><p id="warning-sign-student"></p><p>Tarikh __________________</p></section>
+      <section><h4>Ibu atau bapa</h4><p>Seorang sahaja menandatangani.</p><div class="signature-line">Tandatangan</div><p>Ayah <span id="warning-sign-father"></span><br>Ibu <span id="warning-sign-mother"></span></p><p>Tarikh __________________</p></section>
+      <section><h4>Warden bertugas</h4><div class="signature-line">Tandatangan</div><p>Nama __________________</p><p>Tarikh __________________</p></section>
+    </div>
+  </article>
+</dialog>
+</body></html>
