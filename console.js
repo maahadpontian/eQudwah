@@ -1940,7 +1940,7 @@ async function boot() {
   me.email = (session.user.email || '').toLowerCase();
   const {data: staff, error: staffError} = await db.from('staff').select('email,name,roles,active').eq('email', me.email).maybeSingle();
   if (staffError) return showAuth('Akaun tidak dapat disemak: ' + staffError.message, true);
-  if (!staff || !staff.active) return showAuth('Akaun ' + me.email + ' belum didaftarkan dalam e-Sedar. Minta admin tambah emel ini.', true);
+  if (!staff || !staff.active) return showAuth('Akaun ' + me.email + ' belum didaftarkan dalam e-Qudwah. Minta admin tambah emel ini.', true);
   me.name = staff.name || me.email;
   me.roles = staff.roles || [];
   if (!await reload()) return showAuth('Data tidak dapat dimuatkan. Semak sambungan internet dan muat semula halaman.', true);
